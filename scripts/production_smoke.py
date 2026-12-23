@@ -30,8 +30,8 @@ with sync_playwright() as p:
     assert hashlib.sha256(d.value.path().read_bytes()).digest()==hashlib.sha256(data).digest()
     assert o.goto(url).status==404
     r.goto(url)
-    for label,value in [("Accuracy","93"),("Latency ms","27"),("Memory mb","8"),("Provenance","synthetic-v1"),("Notes","Synthetic benchmark evidence")]:
-        r.get_by_label(label,exact=True).fill(value)
+    for label,value in [("accuracy","93"),("latency_ms","27"),("memory_mb","8"),("provenance","synthetic-v1"),("notes","Synthetic benchmark evidence")]:
+        r.locator(f"#id_{label}").fill(value)
     r.get_by_role("button",name="Record review").click()
     r.get_by_role("button",name="Publish verified result").click()
     a.goto(base+"/")

@@ -41,8 +41,8 @@ class BrowserAcceptance(StaticLiveServerTestCase):
                 self.assertEqual(hashlib.sha256(d.value.path().read_bytes()).hexdigest(),hashlib.sha256(data).hexdigest())
                 self.assertEqual(o.goto(url).status,404)
                 r.goto(url)
-                for name,value in [("Accuracy","93"),("Latency ms","27"),("Memory mb","8"),("Provenance","synthetic-v1"),("Notes","Synthetic benchmark evidence")]:
-                    r.get_by_label(name,exact=True).fill(value)
+                for name,value in [("accuracy","93"),("latency_ms","27"),("memory_mb","8"),("provenance","synthetic-v1"),("notes","Synthetic benchmark evidence")]:
+                    r.locator(f"#id_{name}").fill(value)
                 r.get_by_role("button",name="Record review").click()
                 r.get_by_role("button",name="Publish verified result").click()
                 a.goto(self.live_server_url+f"/challenges/{c.pk}/leaderboard/")

@@ -137,3 +137,9 @@ class WorkflowTests(TestCase):
         self.assertFalse(Submission.objects.exists())
     def test_forged_archive_header_rejected(self):
         self.assertContains(self.upload(f=SimpleUploadedFile("bad.zip",b"PK\x03\x04garbage")),"Invalid ZIP")
+    def test_review_form_entrypoint(self):
+        s=self.submission(); self.client.force_login(self.reviewer)
+        response=self.client.get(reverse("detail",args=[s.pk]))
+        self.assertContains(response,'id="id_accuracy"')
+        self.assertContains(response,'id="id_latency_ms"')
+        self.assertContains(response,'id="id_memory_mb"')
