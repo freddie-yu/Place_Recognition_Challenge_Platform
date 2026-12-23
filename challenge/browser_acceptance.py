@@ -48,6 +48,6 @@ class BrowserAcceptance(StaticLiveServerTestCase):
                 a.goto(self.live_server_url+f"/challenges/{c.pk}/leaderboard/")
                 a.get_by_text("93.000").wait_for()
                 a.reload(); a.get_by_text("Synthetic Algorithm").wait_for()
-                self.assertEqual(Submission.objects.get().state,"published")
-                self.assertEqual(list(AuditEvent.objects.values_list("action",flat=True)),["submitted","review","publish"])
                 browser.close()
+            self.assertEqual(Submission.objects.get().state,"published")
+            self.assertEqual(list(AuditEvent.objects.values_list("action",flat=True)),["submitted","review","publish"])
