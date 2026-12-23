@@ -6,7 +6,7 @@ from django.http import FileResponse, Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST, require_http_methods
-from .models import Challenge, Submission, Evaluation, AuditEvent
+from .models import Challenge, Submission, Evaluation, EvaluationArchive, AuditEvent
 from .forms import SubmissionForm, ReviewForm, RejectForm
 log = logging.getLogger("challenge")
 def challenges(user):
@@ -96,13 +96,22 @@ def decision(request,pk,action):
         elif action=="publish" and s.state==Submission.State.REVIEWED:
             e=s.evaluation; e.published_at=timezone.now(); e.save(update_fields=["published_at"])
             s.state=Submission.State.PUBLISHED
+        elif action=="withdraw" and s.state in (Submission.State.REVIEWED,Submission.State.PUBLISHED):
+            form=RejectForm(request.POST)
+            if not form.is_valid(): return render(request,"challenge/detail.html",{"s":s,"reviewer":True,"reject_form":form,"review_form":ReviewForm()},status=400)
+            e=s.evaluation
+            EvaluationArchive.objects.create(submission=s,reviewer=e.reviewer,withdrawn_by=request.user,
+                accuracy=e.accuracy,latency_ms=e.latency_ms,memory_mb=e.memory_mb,provenance=e.provenance,
+                notes=e.notes,evaluated_at=e.created_at,published_at=e.published_at,reason=form.cleaned_data["reason"])
+            e.delete()
+            s.state=Submission.State.PENDING
         elif action=="reject" and s.state==Submission.State.PENDING:
             form=RejectForm(request.POST)
             if not form.is_valid(): return render(request,"challenge/detail.html",{"s":s,"reviewer":True,"reject_form":form,"review_form":ReviewForm()},status=400)
             s.state=Submission.State.REJECTED
         else: return JsonResponse({"error":"Invalid transition"},status=409)
         s.save(update_fields=["state"])
-        log_event(s,request.user,action,form.cleaned_data["reason"] if action=="reject" else "")
+        log_event(s,request.user,action,form.cleaned_data["reason"] if action in ("reject","withdraw") else "")
     return redirect("detail",pk=s.pk)
 def ranked(c):
     return c.submissions.filter(state=Submission.State.PUBLISHED,benchmark_version=c.benchmark_version,

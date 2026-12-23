@@ -63,3 +63,18 @@ class AuditEvent(models.Model):
     created_at = models.DateTimeField(default=timezone.now)
     class Meta:
         ordering = ["created_at","pk"]
+
+class EvaluationArchive(models.Model):
+    """Immutable snapshot of a superseded evaluation; never part of ranking."""
+    submission = models.ForeignKey(Submission,on_delete=models.PROTECT,related_name="archived_evaluations")
+    reviewer = models.ForeignKey(settings.AUTH_USER_MODEL,on_delete=models.PROTECT,related_name="+")
+    withdrawn_by = models.ForeignKey(settings.AUTH_USER_MODEL,on_delete=models.PROTECT,related_name="+")
+    accuracy = models.DecimalField(max_digits=6,decimal_places=3)
+    latency_ms = models.DecimalField(max_digits=12,decimal_places=3)
+    memory_mb = models.DecimalField(max_digits=12,decimal_places=3)
+    provenance = models.CharField(max_length=200)
+    notes = models.TextField(max_length=2000)
+    evaluated_at = models.DateTimeField()
+    published_at = models.DateTimeField(null=True)
+    withdrawn_at = models.DateTimeField(default=timezone.now)
+    reason = models.CharField(max_length=240)

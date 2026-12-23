@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Challenge, Submission, Evaluation, AuditEvent
+from .models import Challenge, Submission, Evaluation, AuditEvent, EvaluationArchive
 @admin.register(Challenge)
 class ChallengeAdmin(admin.ModelAdmin):
     list_display = ("name","benchmark_version","active","closes_at")
@@ -20,3 +20,7 @@ class EvaluationAdmin(ReadOnly):
 @admin.register(AuditEvent)
 class AuditAdmin(ReadOnly):
     list_display=("submission","action","created_at")
+
+@admin.register(EvaluationArchive)
+class ArchiveAdmin(ReadOnly):
+    list_display=("submission","accuracy","withdrawn_at")

@@ -10,6 +10,7 @@ Use synthetic ZIP only (e.g. text file with no algorithm or identifying data). T
 | A attempts review, POST spoofed results | denied or ignored; no publication |
 | R records independent synthetic evidence | reviewed; not yet ranked |
 | R publishes | published; exactly one result and audit action per transition |
+| Withdraw an erroneous result and re-review | prior evaluation archived, removed from rank until replacement publication |
 | Repeat same transition | 409; no duplicate audit/evaluation |
 | Submit second algorithm with equal accuracy, different latency | deterministic ranking; current benchmark only |
 | Logout and reload | sessions restricted, data persisted |

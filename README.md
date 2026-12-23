@@ -8,7 +8,7 @@ A research competition workspace for authorized participants and benchmark revie
 1. Organizer creates accounts and a challenge, sets its benchmark version and deadline, and assigns participants/reviewers in Django Admin.
 2. Participant signs in, uploads a ZIP (10 MiB max) and receives a private submission with SHA-256 and immutable ownership/version.
 3. An assigned reviewer records independent benchmark evidence and metrics, or rejects with a reason. Self-review is blocked.
-4. Reviewer explicitly publishes the result; only published results for the current benchmark appear on the scoped leaderboard and JSON API. Audit history records transitions.
+4. Reviewer explicitly publishes the result; only published results for the current benchmark appear on the scoped leaderboard and JSON API. Audit history records transitions. A reviewer can withdraw incorrect evidence, preserve its prior metrics, and submit a replacement review before republishing.
 
 The web service **never extracts or executes uploaded code**. Benchmarking must run in an authorized external isolated environment; supplied evidence is reviewer-attested, not independently verified by this application. A real untrusted-code execution service is a separate deployment/security project. No supplied database or real accounts are used.
 
@@ -34,7 +34,7 @@ Open /admin/ to create users/challenge and assign roles; open / to sign in as a 
 - [Baseline audit and remaining risks](docs/production/AUDIT.md)
 - [Synthetic acceptance protocol](docs/production/ACCEPTANCE.md)
 
-Run locally with `DJANGO_TEST=1 DB_ENGINE=sqlite` for rapid checks: collectstatic, then `python manage.py test challenge`. CI uses PostgreSQL, runs the database migration and browser acceptance, deployment checks, dependency audit and builds the application image. A green CI run is technical evidence only, not business acceptance.
+Run locally with `DJANGO_TEST=1 DB_ENGINE=sqlite` for rapid checks: collectstatic, then `python manage.py test challenge`. CI uses PostgreSQL, runs the database migration and browser acceptance, deployment checks, dependency audit and runs a disposable HTTPS Compose stack and coordinated restore smoke. A green CI run is technical evidence only, not business acceptance.
 
 ## API
 

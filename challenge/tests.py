@@ -119,3 +119,21 @@ class WorkflowTests(TestCase):
     def test_no_private_cache(self):
         self.client.force_login(self.owner)
         self.assertIn("no-store",self.client.get("/").headers["Cache-Control"])
+    def test_withdraw_and_correct_preserves_evidence(self):
+        from .models import EvaluationArchive
+        s=self.submission()
+        self.act(s,"review",self.review_data()); self.act(s,"publish")
+        self.assertEqual(self.act(s,"withdraw",{"reason":"wrong benchmark run"}).status_code,302)
+        self.assertEqual(EvaluationArchive.objects.get().reason,"wrong benchmark run")
+        self.assertFalse(Evaluation.objects.exists())
+        self.assertEqual(self.client.get(reverse("leaderboard_api",args=[self.c.pk])).json()["results"],[])
+        self.act(s,"review",self.review_data(accuracy="88")); self.act(s,"publish")
+        self.assertEqual(self.client.get(reverse("leaderboard_api",args=[self.c.pk])).json()["results"][0]["accuracy"],"88.000")
+        self.assertEqual(str(EvaluationArchive.objects.get().accuracy),"91.500")
+    def test_archive_path_traversal_rejected(self):
+        b=io.BytesIO()
+        with zipfile.ZipFile(b,"w") as z: z.writestr("../escape.txt","not extracted")
+        self.assertContains(self.upload(f=SimpleUploadedFile("bad.zip",b.getvalue())),"Unsafe")
+        self.assertFalse(Submission.objects.exists())
+    def test_forged_archive_header_rejected(self):
+        self.assertContains(self.upload(f=SimpleUploadedFile("bad.zip",b"PK\x03\x04garbage")),"Invalid ZIP")
