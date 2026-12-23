@@ -1,0 +1,1 @@
+{% extends 'challenge/base.html' %}{% block title %}Sign in · Research Challenge{% endblock %}{% block content %}<section class="card narrow"><h1>Sign in</h1><p>Use your institution-issued workspace account.</p><form method="post">{% csrf_token %}{{ form.as_p }}<button>Sign in</button></form></section>{% endblock %}

@@ -1,0 +1,11 @@
+.git
+.venv
+venv
+db32
+*.sqlite3
+.env
+private-media
+staticfiles
+reactjs
+deploy/tls
+__pycache__
