@@ -39,3 +39,20 @@ jobs:
       - run: python manage.py test challenge.browser_acceptance --verbosity 2
       - name: Disposable HTTPS production-mode Compose and backup/restore smoke
         run: bash scripts/ci_compose.sh
+  arm64-compose:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify native ARM64 host and Docker engine
+        run: |
+          uname -m
+          test "$(uname -m)" = aarch64
+          docker info --format '{{.Architecture}}'
+          test "$(docker info --format '{{.Architecture}}')" = aarch64
+      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - name: Native ARM64 disposable HTTPS Compose and backup/restore smoke
+        run: bash scripts/ci_compose.sh
