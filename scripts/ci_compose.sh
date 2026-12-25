@@ -3,6 +3,8 @@ set -euo pipefail
 # Only for disposable CI checkout. Writes local ignored secrets/cert.
 [[ "${CI:-}" == true ]] || { echo 'CI only'; exit 1; }
 test ! -e .env
+# A random loopback-only port avoids runner port conflicts.
+export HTTPS_PORT_MAPPING=127.0.0.1::443
 # GitHub job-level Postgres test settings must not override the isolated fixture.
 unset DJANGO_TEST DJANGO_DEBUG DJANGO_SECRET_KEY DJANGO_ALLOWED_HOSTS CSRF_TRUSTED_ORIGINS POSTGRES_PASSWORD POSTGRES_HOST POSTGRES_PORT POSTGRES_DB POSTGRES_USER POSTGRES_SSLMODE
 mkdir -p deploy/tls
@@ -20,8 +22,10 @@ docker compose run --rm web python manage.py migrate --noinput
 docker compose run --rm web python manage.py check --deploy --fail-level WARNING
 docker compose run --rm -T web python manage.py shell < scripts/seed_ci.py
 docker compose up -d
-for i in {1..30}; do if curl -fsS --cacert deploy/tls/fullchain.pem https://localhost/health/ready/; then break; fi; sleep 2; done
-curl -fsS --cacert deploy/tls/fullchain.pem https://localhost/health/ready/ | grep -q ready
+mapped=$(docker compose port proxy 443)
+export CI_HTTPS_BASE_URL="https://localhost:${mapped##*:}"
+for i in {1..30}; do if curl -fsS --cacert deploy/tls/fullchain.pem "$CI_HTTPS_BASE_URL/health/ready/"; then break; fi; sleep 2; done
+curl -fsS --cacert deploy/tls/fullchain.pem "$CI_HTTPS_BASE_URL/health/ready/" | grep -q ready
 python scripts/production_smoke.py
 # Pause external writes and rehearse coordinated restore on isolated synthetic DB/path.
 docker compose stop proxy

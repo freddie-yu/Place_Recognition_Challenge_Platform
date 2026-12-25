@@ -1,7 +1,7 @@
 """Live HTTPS production settings smoke for disposable Compose environment."""
-import hashlib, io, zipfile
+import hashlib, io, zipfile, os
 from playwright.sync_api import sync_playwright
-base="https://localhost"
+base=os.environ.get("CI_HTTPS_BASE_URL","https://localhost")
 b=io.BytesIO()
 with zipfile.ZipFile(b,"w") as z: z.writestr("fixture.txt","Synthetic test artifact, no real research data")
 data=b.getvalue()
