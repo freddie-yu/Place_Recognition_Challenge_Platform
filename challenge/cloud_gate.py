@@ -32,7 +32,7 @@ class PilotAccessMiddleware:
                     size = int(request.META.get("CONTENT_LENGTH") or "0")
                 except ValueError:
                     return HttpResponse(status=400)
-                if size < 0 or size > 11*1024*1024:
+                if size < 0 or size > getattr(settings, 'PILOT_MAX_REQUEST_BYTES', 11*1024*1024):
                     return HttpResponse("Request too large.", status=413)
         response = self.get_response(request)
         response["Content-Security-Policy"] = CSP

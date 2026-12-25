@@ -41,6 +41,9 @@ jobs:
       - name: Check strict Render settings without cloud credentials
         run: |
           DJANGO_TEST=0 DJANGO_SECRET_KEY=ci-only-long-dummy-key-not-for-real-production-123456789012 RENDER_EXTERNAL_HOSTNAME=synthetic.onrender.com DATABASE_URL='postgresql://ci:synthetic@ep-synthetic.neon.tech/challenge?sslmode=require' ARTIFACT_S3_ENDPOINT=https://example.invalid ARTIFACT_S3_REGION=us-east-1 ARTIFACT_S3_BUCKET=synthetic-private ARTIFACT_S3_ACCESS_KEY=ci-only ARTIFACT_S3_SECRET_KEY=ci-only PILOT_ACCESS_PASSWORD=ci-only-password-123456789012 python manage.py check --deploy --fail-level WARNING --settings=django_docker_sample.settings_render
+      - name: Verify Vercel Hobby profile without external service credentials
+        run: |
+          DJANGO_TEST=0 DJANGO_SECRET_KEY=ci-only-long-dummy-key-not-for-real-production-123456789012 PILOT_ALLOWED_HOST=synthetic.vercel.app DATABASE_URL='postgresql://ci:synthetic@ep-synthetic-pooler.neon.tech/challenge' ARTIFACT_S3_ENDPOINT=https://example.invalid ARTIFACT_S3_REGION=us-east-1 ARTIFACT_S3_BUCKET=synthetic-private ARTIFACT_S3_ACCESS_KEY=ci-only ARTIFACT_S3_SECRET_KEY=ci-only PILOT_ACCESS_PASSWORD=ci-only-password-123456789012 python manage.py check --deploy --fail-level WARNING --settings=django_docker_sample.settings_vercel
       - run: pip install pip-audit && pip-audit -r requirements.txt
       - name: HTTP S3 simulator workflow with PostgreSQL (not live Neon)
         run: |

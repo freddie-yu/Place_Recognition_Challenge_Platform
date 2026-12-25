@@ -1,0 +1,16 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "django",
+  "regions": [
+    "sin1"
+  ],
+  "buildCommand": "python scripts/vercel_build.py",
+  "functions": {
+    "django_docker_sample/wsgi.py": {
+      "maxDuration": 60
+    }
+  },
+  "git": {
+    "deploymentEnabled": false
+  }
+}

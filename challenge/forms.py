@@ -1,16 +1,20 @@
 import zipfile, stat
 from pathlib import PurePosixPath
 from django import forms
+from django.conf import settings
 from .models import Submission, Evaluation
 MAX_BYTES = 10*1024*1024
 class SubmissionForm(forms.ModelForm):
     class Meta:
         model = Submission
         fields = ["title","description","artifact"]
+    @property
+    def artifact_max_mib(self):
+        return getattr(settings, 'ARTIFACT_MAX_BYTES', MAX_BYTES) // (1024*1024)
     def clean_artifact(self):
         f = self.cleaned_data["artifact"]
-        if not f.name.lower().endswith(".zip") or f.size > MAX_BYTES or f.size < 4:
-            raise forms.ValidationError("Upload a ZIP from 4 bytes to 10 MiB.")
+        if not f.name.lower().endswith(".zip") or f.size > getattr(settings, 'ARTIFACT_MAX_BYTES', MAX_BYTES) or f.size < 4:
+            raise forms.ValidationError(f"Upload a ZIP from 4 bytes to {self.artifact_max_mib} MiB.")
         signature = f.read(4); f.seek(0)
         if signature not in (b"PK\x03\x04",b"PK\x05\x06"):
             raise forms.ValidationError("File does not have a ZIP signature.")
