@@ -34,7 +34,14 @@ jobs:
       - run: python manage.py collectstatic --noinput
       - run: python manage.py test challenge --verbosity 2
       - run: DJANGO_TEST=0 DJANGO_SECRET_KEY=ci-only-long-dummy-key-not-for-real-production-123456789012 DJANGO_ALLOWED_HOSTS=example.org python manage.py check --deploy --fail-level WARNING
+      - name: Check strict Render settings without cloud credentials
+        run: |
+          DJANGO_TEST=0 DJANGO_SECRET_KEY=ci-only-long-dummy-key-not-for-real-production-123456789012 RENDER_EXTERNAL_HOSTNAME=synthetic.onrender.com DATABASE_URL='postgresql://ci:synthetic@ep-synthetic.neon.tech/challenge?sslmode=require' ARTIFACT_S3_ENDPOINT=https://example.invalid ARTIFACT_S3_REGION=us-east-1 ARTIFACT_S3_BUCKET=synthetic-private ARTIFACT_S3_ACCESS_KEY=ci-only ARTIFACT_S3_SECRET_KEY=ci-only PILOT_ACCESS_PASSWORD=ci-only-password-123456789012 python manage.py check --deploy --fail-level WARNING --settings=django_docker_sample.settings_render
       - run: pip install pip-audit && pip-audit -r requirements.txt
+      - name: HTTP S3 simulator workflow with PostgreSQL (not live Neon)
+        run: |
+          pip install 'moto[server]==5.2.7'
+          CI_S3_HTTP=1 python manage.py test challenge.test_cloud_http --verbosity 2
       - run: pip install playwright && python -m playwright install --with-deps chromium
       - run: python manage.py test challenge.browser_acceptance --verbosity 2
       - name: Disposable HTTPS production-mode Compose and backup/restore smoke

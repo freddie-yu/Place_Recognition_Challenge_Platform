@@ -11,7 +11,7 @@ services:
     healthCheckPath: /health/live/
     envVars:
       - key: DJANGO_SECRET_KEY
-        generateValue: true
+        sync: false
       - key: PILOT_ACCESS_PASSWORD
         generateValue: true
       - key: PILOT_ADMIN_PASSWORD
