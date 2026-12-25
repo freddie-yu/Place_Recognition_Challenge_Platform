@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: place-recognition-pilot
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: production-readiness-20261223
+    dockerfilePath: ./Dockerfile
+    dockerCommand: sh scripts/render_start.sh
+    autoDeployTrigger: off
+    healthCheckPath: /health/live/
+    envVars:
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: PILOT_ACCESS_PASSWORD
+        generateValue: true
+      - key: PILOT_ADMIN_PASSWORD
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: ARTIFACT_S3_ENDPOINT
+        sync: false
+      - key: ARTIFACT_S3_REGION
+        sync: false
+      - key: ARTIFACT_S3_BUCKET
+        sync: false
+      - key: ARTIFACT_S3_ACCESS_KEY
+        sync: false
+      - key: ARTIFACT_S3_SECRET_KEY
+        sync: false

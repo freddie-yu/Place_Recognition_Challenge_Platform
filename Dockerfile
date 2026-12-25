@@ -6,6 +6,7 @@ RUN pip install --no-cache-dir -r requirements.txt && useradd --system --uid 100
 COPY manage.py ./
 COPY django_docker_sample ./django_docker_sample
 COPY challenge ./challenge
+COPY scripts/render_start.sh scripts/render_bootstrap.py ./scripts/
 RUN DJANGO_TEST=1 DB_ENGINE=sqlite python manage.py collectstatic --noinput && chmod -R a+rX /app/staticfiles && mkdir -p /private-media && chown -R app:app /private-media
 USER app
 EXPOSE 8000
