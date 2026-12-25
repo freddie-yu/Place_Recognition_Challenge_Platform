@@ -1,6 +1,7 @@
 """Vercel Hobby profile: personal synthetic-only demo, no filesystem fallback."""
 import os
 import re
+import certifi
 from urllib.parse import urlsplit
 from django.core.exceptions import ImproperlyConfigured
 from psycopg.conninfo import conninfo_to_dict
@@ -36,7 +37,7 @@ os.environ.update({"DJANGO_ALLOWED_HOSTS":",".join(hosts),
     "POSTGRES_PASSWORD":db["password"],"POSTGRES_HOST":db["host"],
     "POSTGRES_PORT":db.get("port","5432"),"POSTGRES_SSLMODE":"verify-full","TRUST_TLS_PROXY":"1"})
 from .settings import *  # noqa: E402,F403
-DATABASES["default"]["OPTIONS"].update({"sslmode":"verify-full","sslrootcert":"system",
+DATABASES["default"]["OPTIONS"].update({"sslmode":"verify-full","sslrootcert":certifi.where(),
     "channel_binding":"require","connect_timeout":15,"prepare_threshold":None})
 DATABASES["default"]["CONN_MAX_AGE"] = 0
 DATABASES["default"]["DISABLE_SERVER_SIDE_CURSORS"] = not migrating
