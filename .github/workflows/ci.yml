@@ -5,9 +5,13 @@ permissions:
 jobs:
   postgres:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        postgres: ['17', '18']
     services:
       postgres:
-        image: postgres:17-alpine
+        image: postgres:${{ matrix.postgres }}-alpine
         env:
           POSTGRES_DB: challenge
           POSTGRES_USER: challenge
@@ -45,6 +49,7 @@ jobs:
       - run: pip install playwright && python -m playwright install --with-deps chromium
       - run: python manage.py test challenge.browser_acceptance --verbosity 2
       - name: Disposable HTTPS production-mode Compose and backup/restore smoke
+        if: matrix.postgres == '17'
         run: bash scripts/ci_compose.sh
   arm64-compose:
     runs-on: ubuntu-24.04-arm
