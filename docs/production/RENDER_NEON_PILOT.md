@@ -1,0 +1,25 @@
+# Free hosted synthetic-data pilot: Render + Neon
+
+This alternative does not use OCI. It is **not** institutional production: no SLA, quotas, sleeping compute and a public hostname protected by a high-entropy HTTP Basic invitation plus separate Django accounts. Use generated synthetic data only; obtain institutional approval before any real research data. Continue to use the tested Docker Compose path on an authorized lab server for actual research workloads.
+
+## 1. Create the isolated backend (Neon Free)
+
+- Sign in at https://console.neon.tech/ with your own account. Choose Free, create a dedicated new PostgreSQL 17 project in AWS Asia Pacific Singapore (object storage must be available). Do not reuse another application's DB or enable paid services.
+- Copy the **direct (not pooled)** connection URL from Connect. It is a secret; paste it only into the Render Environment screen as DATABASE_URL. Our profile enforces TLS hostname verification, system CA and channel binding regardless of the URL's query settings.
+- On the same branch in Object Storage, create a **private** bucket `research-artifacts` and branch-scoped credentials with storage:read/storage:write. Copy endpoint, region, access key and secret key to ARTIFACT_S3_ENDPOINT, ARTIFACT_S3_REGION, ARTIFACT_S3_ACCESS_KEY, ARTIFACT_S3_SECRET_KEY. Bucket name goes in ARTIFACT_S3_BUCKET. Never enable public read or put any keys in GitHub.
+- Confirm the exact quota and zero-cost plan in the dashboard. Current documentation lists 1 GB PG, 5 GB object storage, 100 CU-hours and 5 GB combined transfer/month per project. Free may suspend when quota exhausted. Disable unused Data API/Auth/Functions, don't set up scheduled keep-alives.
+
+## 2. Web service (Render Free)
+- Log into https://dashboard.render.com/. Create a new Blueprint from this repository's `production-readiness-20261223` branch. The checked-in `render.yaml` provisions only a single Free Docker web service in Singapore, no Render DB or persistent disk. Review plan before applying; stop if any charge/card or upgrade is required. If Blueprint cannot select the branch, create a Free Docker web service manually from this branch, select Docker Start Command `sh scripts/render_start.sh` and health path `/health/live/`.
+- Supply the six Neon environment variables above through the dashboard; never send them in chat. Generate the Django secret locally with `python -c "import secrets; print(secrets.token_urlsafe(64))"` and paste it into DJANGO_SECRET_KEY; use the separate Render-generated PILOT_ACCESS_PASSWORD and PILOT_ADMIN_PASSWORD. HTTP gate username is `pilot`; Django initial admin is `pilot-admin`. The Docker start script runs idempotent migrations and validates settings, checks bucket access and bootstraps admin without resetting existing users. Remove PILOT_ADMIN_PASSWORD after initial sign-in and rotate as needed (do not regenerate DJANGO_SECRET_KEY on normal restarts). Do not enable auto-deploy of unreviewed changes.
+- Render terminates TLS; Django enforces HTTPS and secure cookies with the platform proxy. The URL remains invite-only, including static files and readiness. No public storage URLs; downloads require Django object permissions and are streamed from private S3 storage. Default HTTPS host is the assigned onrender.com hostname, not a custom domain. Never use a public web-service port for the DB.
+- Free web service sleeps after 15 minutes with cold start ~1 minute. No keepalive pings. Health endpoint does not open the DB; authenticated readiness separately checks DB. Avoid long-running requests and concurrent large file uploads during demo.
+
+## 3. External acceptance (after account creation)
+1. Confirm signed-out request receives 401; HTTPS cert and invitation gate work. Then sign in as admin; create separate two participant accounts + one reviewer; assign a synthetic challenge.
+2. Upload only synthetic ZIP. Verify correct SHA, unauthorized participant receives 404, independent review and publication, re-login and leaderboard.
+3. In dashboard verify actual object exists in private bucket; anonymous direct bucket access denied. Redeploy web container; authenticate and download the same file, compare SHA. Verify rankings still present. Check logs for no secret/customer data.
+4. Within a pause in writes, export PostgreSQL with pg_dump using verified TLS and export all private object keys via authenticated S3 client (with hashes). Encrypt offsite copy; restore into a **different** isolated test project/bucket and verify hashes and DB rows. Never delete live bucket or reset production branch as a smoke test; official free recovery window is limited.
+5. Record deployment URL privately, commit, security/quotas, observed cold-start and latency, external user walkthrough and change feedback; only then mark cloud pilot deployed. Real data needs authorized host and owner sign-off. No claim of production adoption or SLA.
+ 
+Official references: https://render.com/docs/free ; https://render.com/docs/blueprint-spec ; https://neon.com/docs/introduction/plans ; https://neon.com/docs/storage/overview ; https://neon.com/docs/connect/connect-securely .

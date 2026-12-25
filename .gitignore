@@ -1,3 +1,12 @@
 # Created by .ignore support plugin (hsz.mobi)
 .idea/
 __pycache__/
+.venv/
+venv/
+db32
+*.sqlite3
+.env
+private-media/
+staticfiles/
+deploy/tls/
+*.pyc
